@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Star Wars Watchlist</title>
+  <style>
+    :root {
+      --yellow: #ffe81f;
+      --blue: #6ee7ff;
+      --red: #ff4d6d;
+      --green: #79ff97;
+      --bg: #030712;
+      --card: rgba(10, 18, 35, 0.82);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 232, 31, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(110, 231, 255, 0.12), transparent 25%),
+        radial-gradient(circle at 80% 10%, rgba(255, 232, 31, 0.10), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #050816 45%, #000 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(#fff 0.7px, transparent 0.9px),
+        radial-gradient(#fff 0.5px, transparent 0.8px);
+      background-size: 90px 90px, 140px 140px;
+      background-position: 0 0, 35px 55px;
+      opacity: 0.35;
+      animation: drift 80s linear infinite;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(180px); }
+    }
+
+    .wrap {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--yellow);
+      font-size: clamp(2.6rem, 8vw, 6.6rem);
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-shadow: 0 0 16px rgba(255,232,31,.4), 0 0 40px rgba(255,232,31,.18);
+    }
+
+    .subtitle {
+      max-width: 700px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border-radius: 26px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.42), inset 0 0 40px rgba(255,232,31,.035);
+      overflow: hidden;
+    }
+
+    .progress-area {
+      padding: 22px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(148,163,184,.18);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--yellow));
+      box-shadow: 0 0 20px rgba(255,232,31,.5);
+      transition: width .25s ease;
+    }
+
+    .sections {
+      padding: 10px;
+    }
+
+    section {
+      padding: 18px 14px 8px;
+    }
+
+    h2 {
+      margin: 8px 8px 12px;
+      font-size: 0.92rem;
+      color: var(--yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .movie {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      margin: 8px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(15, 23, 42, 0.72);
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .movie:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,232,31,.38);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--yellow);
+      cursor: pointer;
+    }
+
+    .title {
+      font-weight: 850;
+      font-size: 1rem;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-top: 3px;
+    }
+
+    .badge {
+      font-size: .75rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--blue);
+      background: rgba(110,231,255,.08);
+      white-space: nowrap;
+    }
+
+    .watched .title { text-decoration: line-through; color: #cbd5e1; }
+    .watched { border-color: rgba(121,255,151,.30); }
+    .watched .badge { color: var(--green); background: rgba(121,255,151,.08); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 22px 22px;
+    }
+
+    button {
+      border: 1px solid rgba(255,232,31,.35);
+      background: rgba(255,232,31,.08);
+      color: var(--yellow);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    button:hover { background: rgba(255,232,31,.16); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 18px;
+      font-size: .88rem;
+    }
+
+    @media (max-width: 650px) {
+      .movie { grid-template-columns: auto 1fr; }
+      .badge { grid-column: 2; width: fit-content; }
+      .wrap { padding-top: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">A galaxy far, far away</div>
+      <h1>Star Wars<br />Watchlist</h1>
+      <p class="subtitle">Recommended Star Wars movie + show order after starting with <strong>Episode IV: A New Hope</strong>. Tick each one off as you watch — your progress saves in this browser.</p>
+    </header>
+
+    <div class="panel">
+      <div class="progress-area">
+        <div class="progress-row">
+          <span>Journey progress</span>
+          <span id="count">0 / 0 watched</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+      </div>
+
+      <div class="sections" id="list"></div>
+
+      <div class="controls">
+        <button id="reset">Reset checklist</button>
+      </div>
+    </div>
+
+    <footer>May the Force be with you.</footer>
+  </main>
+
+  <script>
+    const groups = [
+      {
+        name: "Original trilogy — continue here",
+        movies: [
+          ["Episode IV: A New Hope", "1977 • already watched", "Watched", true],
+          ["Episode V: The Empire Strikes Back", "1980 • next up", "Next"],
+          ["Episode VI: Return of the Jedi", "1983", "Movie"]
+        ]
+      },
+      {
+        name: "Prequels — what happened before",
+        movies: [
+          ["Episode I: The Phantom Menace", "1999", "Movie"],
+          ["Episode II: Attack of the Clones", "2002", "Movie"],
+          ["Star Wars: The Clone Wars", "2008 • animated movie", "Movie"],
+          ["Episode III: Revenge of the Sith", "2005", "Movie"]
+        ]
+      },
+      {
+        name: "Animated shows after the prequels",
+        movies: [
+          ["The Clone Wars", "2008–2020 • animated series", "Show"],
+          ["The Bad Batch", "2021–2024 • animated series", "Show"],
+          ["Tales of the Jedi", "2022 • animated shorts", "Show"],
+          ["Tales of the Empire", "2024 • animated shorts", "Show"]
+        ]
+      },
+      {
+        name: "The bridge back to Episode IV",
+        movies: [
+          ["Solo: A Star Wars Story", "2018 • Han Solo origin", "Movie"],
+          ["Obi-Wan Kenobi", "2022 • best after Episodes I–VI", "Show"],
+          ["Andor", "2022–2025 • excellent rebel-era show", "Show"],
+          ["Star Wars Rebels", "2014–2018 • important before Ahsoka", "Show"],
+          ["Rogue One: A Star Wars Story", "2016 • happens right before A New Hope", "Movie"]
+        ]
+      },
+      {
+        name: "Sequel trilogy — years later",
+        movies: [
+          ["Episode VII: The Force Awakens", "2015", "Movie"],
+          ["Episode VIII: The Last Jedi", "2017", "Movie"],
+          ["Episode IX: The Rise of Skywalker", "2019", "Movie"]
+        ]
+      },
+      {
+        name: "New Republic era shows",
+        movies: [
+          ["The Mandalorian", "2019–present • definitely worth watching", "Show"],
+          ["The Book of Boba Fett", "2021–2022 • connects to The Mandalorian", "Show"],
+          ["Ahsoka", "2023 • better after Clone Wars/Rebels", "Show"],
+          ["Skeleton Crew", "2024 • New Republic era adventure", "Show"]
+        ]
+      },
+      {
+        name: "Other official Star Wars shows",
+        movies: [
+          ["Star Wars Resistance", "2018–2020 • sequel-era animated series", "Show"],
+          ["Star Wars: Visions", "2021–present • anthology, not strict canon", "Show"],
+          ["Young Jedi Adventures", "2023–present • kid-focused High Republic show", "Show"],
+          ["The Acolyte", "2024 • High Republic era", "Show"]
+        ]
+      },
+      {
+        name: "Deep-cut optional movie extras",
+        movies: [
+          ["Caravan of Courage: An Ewok Adventure", "1984 • TV movie", "Deep cut"],
+          ["Ewoks: The Battle for Endor", "1985 • TV movie", "Deep cut"],
+          ["The Star Wars Holiday Special", "1978 • infamous TV special", "Deep cut"]
+        ]
+      }
+    ];
+
+    const storageKey = "star-wars-watchlist-v2";
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    const list = document.getElementById("list");
+
+    function idFor(title) {
+      return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    }
+
+    groups.forEach(group => {
+      const section = document.createElement("section");
+      section.innerHTML = `<h2>${group.name}</h2>`;
+
+      group.movies.forEach(([title, meta, badge, defaultChecked]) => {
+        const id = idFor(title);
+        const checked = saved[id] ?? !!defaultChecked;
+        const row = document.createElement("label");
+        row.className = `movie ${checked ? "watched" : ""}`;
+        row.innerHTML = `
+          <input type="checkbox" data-id="${id}" ${checked ? "checked" : ""} />
+          <div><div class="title">${title}</div><div class="meta">${meta}</div></div>
+          <div class="badge">${badge}</div>
+        `;
+        section.appendChild(row);
+      });
+      list.appendChild(section);
+    });
+
+    function update() {
+      const boxes = [...document.querySelectorAll("input[type='checkbox']")];
+      const data = {};
+      let watched = 0;
+
+      boxes.forEach(box => {
+        data[box.dataset.id] = box.checked;
+        box.closest(".movie").classList.toggle("watched", box.checked);
+        if (box.checked) watched++;
+      });
+
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      document.getElementById("count").textContent = `${watched} / ${boxes.length} watched`;
+      document.getElementById("progress").style.width = `${(watched / boxes.length) * 100}%`;
+    }
+
+    document.addEventListener("change", update);
+    document.getElementById("reset").addEventListener("click", () => {
+      if (!confirm("Reset your Star Wars watch progress?")) return;
+      localStorage.removeItem(storageKey);
+      location.reload();
+    });
+    update();
+  </script>
+</body>
+</html>
